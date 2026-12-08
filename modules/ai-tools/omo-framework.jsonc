@@ -1,25 +1,56 @@
-// Framework omo.jsonc skeleton.
-// Update the provider/model IDs to match the providers you have connected on this machine.
+// OmO Native configuration for the framework: category-level model routing
+// and a 5-hour wall-clock cap. Managed by home-manager via modules/ai-tools.nix.
+//
+// Providers connected on this machine (see `omo doctor`):
+//   anthropic-subscription  Claude Pro/Max via the bundled Claude Code CLI.
+//   openai                  API key, billed per token.
+//
+// The provider prefix is the auth.json key, NOT the vendor name. Plain
+// `anthropic/...` is a different provider that accepts API keys only, so it
+// fails with "Use /login to log into a provider" on a subscription-only host.
+//
+// Routing principle: heavy reasoning goes to the Claude subscription, which is
+// already paid for; high-volume disposable work (recon, trivial edits) goes to
+// the cheapest OpenAI reasoning models, where per-token cost is negligible and
+// the Claude usage window is preserved. The adversarial roles (ultrabrain,
+// plan-reviewer) deliberately sit on a different model family than the main
+// loop, so a review is not graded by the lineage that wrote the answer.
+//
+// Every model ID below was validated against this machine's credentials with
+// `omo --provider <p> --model <m> -p ...` on 2026-12-08.
 {
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
   "[native]": {
     "categories": {
-      "quick": { "model": "openai/gpt-5.6-luna-fast" },
-      "unspecified-low": { "model": "openai/gpt-5.6-luna-fast" },
-      "deep-low": { "model": "anthropic/claude-fable-5-1" },
-      "writing": { "model": "anthropic/claude-opus-5-5" },
-      "artistry": { "model": "anthropic/claude-opus-5-5" },
-      "visual-engineering": { "model": "openai/gpt-6-astra-pro" },
-      "unspecified-high": { "model": "anthropic/claude-opus-5-5" },
-      "deep-high": { "model": "anthropic/claude-opus-5-5" },
-      "architect": { "model": "openai/gpt-6-astra-pro" },
-      "ultrabrain": { "model": "anthropic/claude-opus-5-5" }
+      // Trivial single-file edits: cheapest reasoning model available.
+      "quick": { "model": "openai/gpt-6-luna" },
+      // Contained moderate work that fits no specialist category.
+      "unspecified-low": { "model": "openai/gpt-6.1-terra" },
+      // The default deep lane, and the busiest one: backend, algorithms,
+      // browser/computer use. Sonnet carries this at subscription cost.
+      "deep-low": { "model": "anthropic-subscription/claude-sonnet-5-5" },
+      "writing": { "model": "anthropic-subscription/claude-opus-5-5" },
+      "artistry": { "model": "anthropic-subscription/claude-opus-5-5" },
+      // Frontend and design work leans on image input; Astra is the strongest
+      // multimodal model on the OpenAI side.
+      "visual-engineering": { "model": "openai/gpt-6.2-astra" },
+      "unspecified-high": { "model": "anthropic-subscription/claude-opus-5-5" },
+      "deep-high": { "model": "anthropic-subscription/claude-opus-5-5" },
+      // omo routes the architect consultant to Fable by design; match it so the
+      // worker and its consultant share a lineage.
+      "architect": { "model": "anthropic-subscription/claude-fable-5-1" },
+      // Reserved for genuinely hard logic. Deliberately not Opus: a second
+      // lineage on the hardest problems is worth more than a marginally
+      // stronger one that fails the same way the main loop does.
+      "ultrabrain": { "model": "openai/gpt-6.2-astra" }
     },
     "agents": {
-      "explore": { "model": "openai/gpt-5.6-luna-fast" },
-      "librarian": { "model": "openai/gpt-5.6-luna-fast" },
-      "plan-consultant": { "model": "anthropic/claude-opus-5-5" },
-      "plan-reviewer": { "model": "anthropic/claude-opus-5-5" }
+      // Read-heavy recon over many files; run cheap and wide.
+      "explore": { "model": "openai/gpt-6-luna" },
+      "librarian": { "model": "openai/gpt-6-luna" },
+      "plan-consultant": { "model": "anthropic-subscription/claude-opus-5-5" },
+      // Cross-family on purpose: catches what the Opus-authored plan missed.
+      "plan-reviewer": { "model": "openai/gpt-6.2-astra" }
     },
     "task": {
       "team": {
