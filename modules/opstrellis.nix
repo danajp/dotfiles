@@ -13,12 +13,25 @@
 let
   version = "0.3.5";
 
-  # 1Password owns Ctrl+Shift+Space. Ctrl+Alt+Space is free in i3 and is the
-  # same hold shape. Command mode moves off that chord so the two keys differ.
+  # 1Password owns Ctrl+Shift+Space. Super+X is free in i3 (Super+Z is i3's
+  # focus child). Command mode is the same key plus Shift, also free in i3.
   # The app still tries Ctrl+Shift+Space as a fallback; that grab fails, and
   # 1Password keeps the key.
-  dictateHotkey = "Ctrl+Alt+Space";
-  commandHotkey = "Ctrl+Alt+Shift+D";
+  dictateHotkey = "Super+X";
+  commandHotkey = "Super+Shift+X";
+
+  # Offline speech model for the built-in local provider. The app downloads
+  # it on first use; this is the one picked in Settings → Transcription.
+  localModel = "parakeet-unified-en";
+  localSttEntry = {
+    id = "local-default";
+    provider = "local";
+    model = localModel;
+    baseUrl = null;
+    region = null;
+    streaming = false;
+    enabled = true;
+  };
 
   opstrellis = pkgs.stdenvNoCC.mkDerivation {
     pname = "opstrellis";
@@ -81,11 +94,13 @@ in
   ];
 
   # settings.json is app state. A store symlink would make saves fail, and the
-  # next switch would then refuse to replace the file the app wrote. Seed the
-  # conflicting default only. A later choice in the app is left alone.
-  home.activation.opstrellisHotkey = lib.hm.dag.entryAfter [ "installPackages" ] ''
+  # next switch would then refuse to replace the file the app wrote. Merge the
+  # hotkeys and the local model into the file instead, so Nix owns them and the
+  # app keeps the other settings. A value changed in the app is reset on the
+  # next switch.
+  home.activation.opstrellisSettings = lib.hm.dag.entryAfter [ "installPackages" ] ''
     if [[ -v DRY_RUN ]]; then
-      echo "Would set OpsTrellis dictate shortcut to ${dictateHotkey}"
+      echo "Would set OpsTrellis shortcuts to ${dictateHotkey} and model to ${localModel}"
     else
       dataHome="''${XDG_DATA_HOME:-$HOME/.local/share}"
       settingsFile="$dataHome/app.opstrellis.desktop/settings.json"
@@ -96,19 +111,28 @@ in
         ${pkgs.jq}/bin/jq -n \
           --arg dictate ${lib.escapeShellArg dictateHotkey} \
           --arg command ${lib.escapeShellArg commandHotkey} \
-          '{hotkeys: {dictate: $dictate, command: $command, pasteLast: "Ctrl+Alt+V"}}' \
+          --argjson stt ${lib.escapeShellArg (builtins.toJSON localSttEntry)} \
+          '{hotkeys: {dictate: $dictate, command: $command, pasteLast: "Ctrl+Alt+V"},
+            sttChain: [$stt]}' \
           > "$settingsFile"
         chmod 600 "$settingsFile"
         changed=1
       else
-        current="$(${pkgs.jq}/bin/jq -r '.hotkeys.dictate // "Ctrl+Shift+Space"' "$settingsFile")"
-        if [[ "$current" == "Ctrl+Shift+Space" ]]; then
+        current="$(${pkgs.jq}/bin/jq -r '"\(.hotkeys.dictate)|\(.hotkeys.command)|\(
+          first(.sttChain[]? | select(.id == "local-default") | .model) // "")"' "$settingsFile")"
+        if [[ "$current" != ${
+          lib.escapeShellArg "${dictateHotkey}|${commandHotkey}|${localModel}"
+        } ]]; then
           tmp="$(mktemp)"
           ${pkgs.jq}/bin/jq \
             --arg dictate ${lib.escapeShellArg dictateHotkey} \
             --arg command ${lib.escapeShellArg commandHotkey} \
-            '.hotkeys.dictate = $dictate
-             | .hotkeys.command = (if (.hotkeys.command == "Ctrl+Alt+Space" or .hotkeys.command == null) then $command else .hotkeys.command end)' \
+            --argjson stt ${lib.escapeShellArg (builtins.toJSON localSttEntry)} \
+            '.hotkeys.dictate = $dictate | .hotkeys.command = $command
+             | .sttChain = ((.sttChain // [])
+                 | if any(.[]; .id == "local-default")
+                   then map(if .id == "local-default" then .model = $stt.model else . end)
+                   else [$stt] + . end)' \
             "$settingsFile" > "$tmp"
           chmod 600 "$tmp"
           mv "$tmp" "$settingsFile"
