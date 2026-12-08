@@ -6,6 +6,7 @@
     ./browser.nix
     ./datadog-pup.nix
     ./git.nix
+    ./opstrellis.nix
     ./polybar.nix
     ./scripts.nix
     ./shell.nix

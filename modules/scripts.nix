@@ -30,6 +30,13 @@ let
     };
 in
 {
+  # dictate's model: small beats large-v3-turbo on CPU, where the large model
+  # takes about 80 s per clip. The q5_1 quantization keeps it at 190 MB.
+  xdg.dataFile."whisper-cpp/ggml-small-q5_1.bin".source = pkgs.fetchurl {
+    url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin";
+    hash = "sha256-roXkqTXXpWe9EC/lWvwWu1lb22GOEbL8dZG8CBIEEbs=";
+  };
+
   home.packages = with pkgs; [
     (mkScript "argocd-remove-deleted-app-hook-finalizers" [ kubectl jq gawk ])
     (mkScript "backup-home" [ gnutar gzip ])
@@ -37,6 +44,7 @@ in
     (mkScript "create-test-branch" [ git ])
     (mkScript "dictate" [
       sox whisper-cpp-vulkan xdotool libnotify pulseaudio gawk gnused coreutils
+      opencode jq
     ])
     (mkScript "fix-audio" [ pulseaudio gnugrep gawk ])
     (mkScript "kdebug2" [ kubectl openssl envsubst ])
