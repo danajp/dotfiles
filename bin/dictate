@@ -84,7 +84,9 @@ start_recording() {
     input=(-t pulseaudio default)
   fi
 
-  sox -q "${input[@]}" -r 16000 -c 1 -b 16 "$wav" &
+  # PulseAudio's default record latency holds ~2 s of audio in its buffer,
+  # and sox drops that buffer when it stops, cutting off the last words.
+  PULSE_LATENCY_MSEC=50 sox -q "${input[@]}" -r 16000 -c 1 -b 16 "$wav" &
   echo "$!" >"$pidfile"
   notify -t 0 "Dictation" "Recording... press the key again to stop"
 }

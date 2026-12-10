@@ -54,6 +54,9 @@ export default function (pi: any) {
     let stderr = "";
     rec = spawn("@sox@", [...input, "-r", "16000", "-c", "1", "-b", "16", WAV], {
       stdio: ["ignore", "ignore", "pipe"],
+      // PulseAudio's default record latency holds ~2 s of audio in its buffer,
+      // and sox drops that buffer when it stops, cutting off the last words.
+      env: { ...process.env, PULSE_LATENCY_MSEC: "50" },
     });
     rec.stderr?.on("data", (d) => (stderr += d.toString()));
     rec.on("error", (err) => {
