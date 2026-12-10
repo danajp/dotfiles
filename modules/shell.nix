@@ -7,6 +7,16 @@
     terminal = "screen-256color";
     mouse = true;
     historyLimit = 20000;
+    # Repaint inline images after pane activation
+    focusEvents = true;
+    extraConfig = ''
+      # Modified Enter keys (Shift+Enter, ...)
+      set -g extended-keys on
+      # Pi works best with csi-u
+      set -g extended-keys-format csi-u
+      # Inline images (Kitty graphics)
+      set -g allow-passthrough on
+    '';
     plugins = with pkgs.tmuxPlugins; [
       {
         plugin = power-theme;
