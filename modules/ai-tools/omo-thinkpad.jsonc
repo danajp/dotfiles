@@ -1,25 +1,50 @@
-// OmO Native configuration: category-level model routing and a 5-hour wall-clock cap.
-// Managed by home-manager via modules/ai-tools.nix.
+// OmO Native configuration for the thinkpad: category-level model routing and
+// a 5-hour wall-clock cap. Managed by home-manager via modules/ai-tools.nix.
+//
+// Every model runs on the OpenCode Go subscription ($10/month). All Go models
+// share one allowance, and each 5-hour window holds only 20% of the monthly
+// allowance, so routing is driven by allowance per model, not raw capability:
+//
+//   deepseek-v4.1-flash  $100 limit, ~43k requests/5h, coding close to Kimi
+//                        K3.1 Pro. Counts double on weekdays 01-04 and 06-10
+//                        UTC, and needs the Global region in Settings > Privacy.
+//   glm-5.3              $200 limit, ~2.6k requests/5h; the step up when
+//                        DeepSeek is not strong enough.
+//   glm-5.3-flash        $60 limit, ~6.3k requests/5h; best score per dollar
+//                        on Go, so it takes the wide, parallel recon work.
+//   kimi-k3.1-pro        Strongest Go model on agentic benchmarks but only
+//                        ~590 requests/5h; kept to short, rare, high-stakes
+//                        calls (architecture, planning, hard logic).
+//
+// Avoid the $15-limit models (kimi-k3, grok-4.7, gemini-4-argon, qwen*-max,
+// glm-5.4, minimax-m4) as defaults: one long agent session can use a month.
+//
+// Every model ID below was checked against https://opencode.ai/inference/go/v1/models
+// on 2026-12-10.
 {
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
   "[native]": {
     "categories": {
-      "quick": { "model": "opencode-go/kimi-k2.7-code" },
-      "unspecified-low": { "model": "opencode-go/gpt-5.6-luna" },
-      "deep-low": { "model": "opencode-go/gpt-5.6-luna" },
-      "writing": { "model": "opencode-go/glm-5.2" },
-      "artistry": { "model": "opencode-go/glm-5.2" },
-      "visual-engineering": { "model": "opencode-go/kimi-k2.7-code" },
-      "unspecified-high": { "model": "opencode-go/kimi-k3" },
-      "deep-high": { "model": "opencode-go/kimi-k3" },
-      "architect": { "model": "opencode-go/kimi-k3" },
-      "ultrabrain": { "model": "opencode-go/kimi-k3" }
+      "quick": { "model": "opencode-go/glm-5.3-flash" },
+      "unspecified-low": { "model": "opencode-go/deepseek-v4.1-flash" },
+      // The busiest lane; it needs the largest allowance.
+      "deep-low": { "model": "opencode-go/deepseek-v4.1-flash" },
+      "writing": { "model": "opencode-go/deepseek-v4.1-flash" },
+      "artistry": { "model": "opencode-go/glm-5.3" },
+      // DeepSeek V4.1 Flash accepts image input, which frontend work leans on.
+      "visual-engineering": { "model": "opencode-go/deepseek-v4.1-flash" },
+      "unspecified-high": { "model": "opencode-go/glm-5.3" },
+      "deep-high": { "model": "opencode-go/glm-5.3" },
+      "architect": { "model": "opencode-go/kimi-k3.1-pro" },
+      "ultrabrain": { "model": "opencode-go/kimi-k3.1-pro" }
     },
     "agents": {
-      "explore": { "model": "opencode-go/minimax-m3" },
-      "librarian": { "model": "opencode-go/minimax-m3" },
-      "plan-consultant": { "model": "opencode-go/glm-5.2" },
-      "plan-reviewer": { "model": "opencode-go/glm-5.2" }
+      // Read-heavy recon fires in parallel; run it on the cheapest capable model.
+      "explore": { "model": "opencode-go/glm-5.3-flash" },
+      "librarian": { "model": "opencode-go/glm-5.3-flash" },
+      "plan-consultant": { "model": "opencode-go/kimi-k3.1-pro" },
+      // A different lineage from the plan author, so the review is independent.
+      "plan-reviewer": { "model": "opencode-go/glm-5.3" }
     },
     "task": {
       "team": {
