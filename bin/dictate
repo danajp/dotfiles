@@ -73,6 +73,30 @@ clean_up() {
   fi
 }
 
+# GUI Emacs scrambles synthetic key events even with a typing delay, so
+# insert into its focused frame through the daemon. Falls back to typing when
+# the window is not a frame of the running daemon.
+type_text() {
+  local text="$1" window file inserted
+  window="$(xdotool getactivewindow)"
+  if [[ "$(xdotool getwindowclassname "$window")" == "Emacs" ]]; then
+    # A file avoids quoting the text into Lisp.
+    file="$state_dir/text"
+    printf '%s' "$text" >"$file"
+    inserted="$(emacsclient -e "(let ((frame (seq-find (lambda (f)
+        (equal (frame-parameter f 'outer-window-id) \"$window\")) (frame-list))))
+      (when frame
+        (with-selected-window (frame-selected-window frame)
+          (insert (with-temp-buffer (insert-file-contents \"$file\") (buffer-string))))
+        'ok))" 2>/dev/null || true)"
+    rm -f "$file"
+    if [[ "$inserted" == "ok" ]]; then
+      return
+    fi
+  fi
+  xdotool type --clearmodifiers --delay 0 -- "$text"
+}
+
 start_recording() {
   if [[ ! -f "$model" ]]; then
     fatal "Whisper model missing: $model"
@@ -145,7 +169,7 @@ stop_and_type() {
   text="$(clean_up "$text" "$mode")"
 
   notify -t 1 "Dictation" "Done"
-  xdotool type --clearmodifiers --delay 0 -- "$text"
+  type_text "$text"
 }
 
 main() {
