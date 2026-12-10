@@ -72,6 +72,10 @@ in
   # Machine-specific omo config
   my.omo.configFile = ../modules/ai-tools/omo-thinkpad.jsonc;
 
+  # The thinkpad only has opencode-go; Haiku 5.5 keeps to cleanup and does
+  # not answer dictated questions.
+  my.dictate.cleanupModel = "opencode-go/claude-haiku-5-5";
+
   # Keyboard remapping (ThinkPad T460s only)
   home.keyboard.options = [ "caps:ctrl_modifier" ];
 

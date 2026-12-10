@@ -35,12 +35,20 @@ in
     description = "Path to the per-machine omo.jsonc config.";
   };
 
+  # Lets other modules (e.g. the dictate script) depend on this same omo build.
+  options.my.omo.package = lib.mkOption {
+    type = lib.types.package;
+    default = omo;
+    readOnly = true;
+    description = "The omo package installed by this module.";
+  };
+
   config = {
   # OmO Native: oh-my-openagent's standalone agent CLI (Sisyphus-style
   # delegation via categories). Keeps its own state under ~/.omo; run
   # `omo setup` once to carry API keys, MCP servers and skills over from
   # opencode. OAuth logins can't be copied: `/login anthropic-subscription`.
-  home.packages = [ omo ];
+  home.packages = [ config.my.omo.package ];
 
   # omo auto-loads every extension under <agentDir>/extensions. Alt+V / /stt.
   home.file.".omo/agent/extensions/voice.ts".source = pkgs.replaceVars ./ai-tools/omo-voice.ts {

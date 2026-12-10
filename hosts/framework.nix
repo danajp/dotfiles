@@ -77,6 +77,10 @@ in
   # Machine-specific omo config
   my.omo.configFile = ../modules/ai-tools/omo-framework.jsonc;
 
+  # Fastest model that kept to cleanup in testing (~2 s) among the providers
+  # omo is logged in to here.
+  my.dictate.cleanupModel = "openai/gpt-5.4-mini";
+
   # Atlassian Jira MCP server (OAuth-based, via mcp.atlassian.com)
   programs.opencode.settings.mcp.atlassian = {
     type = "remote";
