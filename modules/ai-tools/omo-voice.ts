@@ -94,7 +94,7 @@ export default function (pi: any) {
 
   const transcribe = (): Promise<string> =>
     new Promise((resolve, reject) => {
-      const p = spawn("@whisperCli@", ["-m", MODEL, "-f", WAV, "-l", "auto", "-np", "-nt"], {
+      const p = spawn("@whisperCli@", ["-m", MODEL, "-f", WAV, "-l", "en", "-np", "-nt"], {
         stdio: ["ignore", "pipe", "pipe"],
       });
       let out = "";

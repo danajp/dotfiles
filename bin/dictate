@@ -117,7 +117,7 @@ stop_and_type() {
 
   # CPU-only transcription of the large model takes about 80 s on the thinkpad,
   # so a shorter limit makes every dictation fail.
-  if ! text="$(timeout 180 whisper-cli -m "$model" -f "$wav" -l auto -np -nt \
+  if ! text="$(timeout 180 whisper-cli -m "$model" -f "$wav" -l en -np -nt \
     2>"$state_dir/whisper.log")"; then
     fatal "Transcription failed: $(tail -n 1 "$state_dir/whisper.log")"
   fi
