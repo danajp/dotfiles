@@ -24,6 +24,18 @@
 {
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
   "[native]": {
+    // omo starts a new session on its built-in Recommended profile when none
+    // is set, and that profile prefers claude-opus-5-5 on the Zen provider.
+    // The Zen key on this machine is invalid, so pin the Go lane instead.
+    "model_profile": "go-deepseek",
+    "model_profiles": {
+      "go-deepseek": {
+        "display_name": "Go DeepSeek",
+        "family": "daily",
+        "tier": "normal",
+        "models": [ "opencode-go/deepseek-v4.1-flash" ]
+      }
+    },
     "categories": {
       "quick": { "model": "opencode-go/glm-5.3-flash" },
       "unspecified-low": { "model": "opencode-go/deepseek-v4.1-flash" },
