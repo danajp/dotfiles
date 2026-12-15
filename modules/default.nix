@@ -5,6 +5,7 @@
     ./ai-tools.nix
     ./browser.nix
     ./datadog-pup.nix
+    ./doriterm.nix
     ./git.nix
     ./opstrellis.nix
     ./polybar.nix
