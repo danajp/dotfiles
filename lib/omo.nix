@@ -10,7 +10,7 @@
 { pkgs, extraPath ? [ ] }:
 
 let
-  version = "5.1.101";
+  version = "5.1.106";
 in
 pkgs.stdenv.mkDerivation {
   pname = "omo";
@@ -18,7 +18,7 @@ pkgs.stdenv.mkDerivation {
 
   src = pkgs.fetchurl {
     url = "https://github.com/code-yeongyu/oh-my-openagent/releases/download/v${version}/omo-linux-x64";
-    hash = "sha256-o0kqw/QGymtTS/OTkhmoVucP+OnjfMsM5MmmgEv8piw=";
+    hash = "sha256-BwSqKRkINIfCvl14azZa9w1R/Xj5WsCltsjU233Bujg=";
   };
 
   dontUnpack = true;
