@@ -60,7 +60,10 @@ in
     (mkScriptWith "dictate" [
       sox whisper-cpp-vulkan xdotool libnotify pulseaudio gawk gnused coreutils
       config.my.omo.package
-    ] { cleanupModel = config.my.dictate.cleanupModel; })
+    ] {
+      cleanupModel = config.my.dictate.cleanupModel;
+      zshHistory = config.programs.zsh.history.path;
+    })
     (mkScript "fix-audio" [ pulseaudio gnugrep gawk ])
     (mkScript "kdebug2" [ kubectl openssl envsubst ])
     (mkScript "list-ingress-lb" [ kubectl jq util-linux coreutils ])
