@@ -8,11 +8,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # TEMPORARY: Brave only. It was dropped from nixpkgs (PR #582838) and
-    # re-added (PR #584534); the re-add reached nixos-unstable-small before
-    # nixos-unstable. Once `pkgs.brave` evaluates on nixos-unstable again,
-    # delete this input and the overlay below.
-    nixpkgs-brave.url = "github:nixos/nixpkgs/nixos-unstable-small";
+    # Brave only, pinned to a fixed rev (brave 1.101.63) while Okta/Duo login
+    # is tested; the rev in the URL keeps `nix flake update` from moving it.
+    # To unpin: delete this input and the overlay below.
+    nixpkgs-brave.url = "github:nixos/nixpkgs/0e38b80e89954d74990f056730ca713b6d95cdd6";
   };
 
   outputs =
